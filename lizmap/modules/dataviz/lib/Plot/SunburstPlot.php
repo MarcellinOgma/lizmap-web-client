@@ -52,6 +52,7 @@ class SunburstPlot extends AbstractPlot
      */
     protected function getTraceTemplate(): array
     {
+        $valueFormat = $this->getValueFormat('.1f');
         $template = array(
             'type' => 'sunburst',
             'name' => '',
@@ -59,8 +60,8 @@ class SunburstPlot extends AbstractPlot
             'labels' => array(),
             'parents' => array(),
             'branchvalues' => 'total',
-            'hovertemplate' => '%{label}<br>%{value:.1f}<br>%{percentEntry:,.0%}',
-            'texttemplate' => '%{value:.1f}',
+            'hovertemplate' => '%{label}<br>%{value:'.$valueFormat.'}<br>%{percentEntry:,.0%}',
+            'texttemplate' => '%{value:'.$valueFormat.'}',
             'opacity' => null,
         );
         // White text outside the nodes for the dark theme

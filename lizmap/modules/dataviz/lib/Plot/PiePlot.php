@@ -38,15 +38,16 @@ class PiePlot extends AbstractPlot
      */
     protected function getTraceTemplate(): array
     {
+        $valueFormat = $this->getValueFormat('.1f');
         $template = array(
             'type' => 'pie',
             'name' => '',
             'values' => array(),
             'labels' => array(),
             'hoverinfo' => 'label+value+percent',
-            'hovertemplate' => '%{label}<br>%{value:.1f}<br>%{percent:,.0%}',
+            'hovertemplate' => '%{label}<br>%{value:'.$valueFormat.'}<br>%{percent:,.0%}',
             'textinfo' => 'value',
-            'texttemplate' => '%{value:.1f}',
+            'texttemplate' => '%{value:'.$valueFormat.'}',
             'insidetextorientation' => 'horizontal',
             'opacity' => null,
             'hole' => '0.4',

@@ -30,6 +30,8 @@ with some extra keywords: backend, tests, test, translation, funders, important
 * Dataviz - Each trace can have its own name, unit, aggregation, value axis, and type to combine bars and lines in the same chart
 * Dataviz - Display the values of all the traces when hovering a bar or a scatter chart with several traces
 * Dataviz - Reverse the value axis of a trace, for example for rain bars hanging from the top
+* Dataviz - Number of digits after the decimal point of the displayed values (`value_digits`), for example
+  integers for a count, in the labels of the pie and sunburst charts and in the hover of the bar and scatter charts
 
 ### Changed
 

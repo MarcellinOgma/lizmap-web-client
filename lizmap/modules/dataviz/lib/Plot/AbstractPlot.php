@@ -101,6 +101,9 @@ abstract class AbstractPlot
     /** @var bool The traces can be displayed on a secondary value axis */
     protected const SECONDARY_AXIS = false;
 
+    /** @var int The maximum number of digits after the decimal point of the displayed values */
+    public const MAX_VALUE_DIGITS = 10;
+
     /**
      * @var bool The plot type displays the unit of the values. Not the histograms,
      *           which display numbers of features, nor the box and HTML plots.
@@ -178,6 +181,9 @@ abstract class AbstractPlot
 
     /** @var bool Display horizontal bars */
     protected bool $horizontal;
+
+    /** @var null|int Number of digits after the decimal point of the displayed values, null for the default format */
+    protected ?int $valueDigits;
 
     /** @var string The dataviz theme: dark or light */
     protected string $theme;
@@ -678,6 +684,40 @@ abstract class AbstractPlot
         $this->displayLegend = (bool) ($plot['display_legend'] ?? true);
         $this->stacked = (bool) ($plot['stacked'] ?? false);
         $this->horizontal = (bool) ($plot['horizontal'] ?? false);
+        $this->valueDigits = self::parseValueDigits($plot['value_digits'] ?? null);
+    }
+
+    /**
+     * Read the number of digits after the decimal point of the displayed values.
+     *
+     * @param mixed $digits the configured number of digits
+     *
+     * @return null|int the number of digits, from 0 to MAX_VALUE_DIGITS, null if it is not set or invalid
+     */
+    private static function parseValueDigits(mixed $digits): ?int
+    {
+        if (is_string($digits)) {
+            $digits = trim($digits);
+        }
+        if (is_int($digits) || (is_string($digits) && ctype_digit($digits))) {
+            $digits = (int) $digits;
+
+            return ($digits >= 0 && $digits <= self::MAX_VALUE_DIGITS) ? $digits : null;
+        }
+
+        return null;
+    }
+
+    /**
+     * Get the format of the displayed values, in the d3-format syntax used by Plotly.
+     *
+     * @param string $default the format of the plot type when the number of digits is not set
+     *
+     * @return string the format, for example ".0f" for integers
+     */
+    protected function getValueFormat(string $default): string
+    {
+        return $this->valueDigits === null ? $default : '.'.$this->valueDigits.'f';
     }
 
     /**
@@ -769,6 +809,16 @@ abstract class AbstractPlot
                 if ($reversed) {
                     $axis = ($this->secondaryAxis[$i] ?? false) ? $primary.'2' : $primary;
                     $layout[$axis]['autorange'] = 'reversed';
+                }
+            }
+        }
+
+        // The number of digits of the values displayed when hovering the plot
+        if (static::SECONDARY_AXIS && $this->valueDigits !== null) {
+            $primary = $this->isHorizontal() ? 'xaxis' : 'yaxis';
+            foreach (array($primary, $primary.'2') as $axis) {
+                if ($axis === $primary || array_key_exists($axis, $layout)) {
+                    $layout[$axis]['hoverformat'] = $this->getValueFormat('');
                 }
             }
         }

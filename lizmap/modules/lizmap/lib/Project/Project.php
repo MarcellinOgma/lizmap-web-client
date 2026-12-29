@@ -1684,6 +1684,12 @@ class Project
             $plotConfig['plot'][$prop] = $value;
         }
 
+        // Since LWC 3.11, the number of digits after the decimal point of the displayed values,
+        // checked by the plot
+        if (property_exists($config, 'value_digits')) {
+            $plotConfig['plot']['value_digits'] = $config->value_digits;
+        }
+
         // Add more layout config, written like:
         // layout_config=barmode:stack,bargap:0.5
         if (!empty($config->layout_config)) {

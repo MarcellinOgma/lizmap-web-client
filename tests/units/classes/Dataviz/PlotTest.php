@@ -915,6 +915,55 @@ class PlotTest extends TestCase
     }
 
     /**
+     * Test the number of digits after the decimal point of the displayed values (#5963).
+     */
+    public function testValueDigits(): void
+    {
+        // Default format of the pie and the sunburst, no hover format on the value axis of the bars
+        foreach (array('pie', 'sunburst') as $type) {
+            $plot = $this->buildPlot(self::getPlotConfig($type, 'sum'));
+            $this->assertEquals('%{value:.1f}', $plot->getData()[0]['texttemplate'], $type);
+            $this->assertStringContainsString('<br>%{value:.1f}<br>', $plot->getData()[0]['hovertemplate'], $type);
+        }
+        $plot = PlotFactory::create($this->getProject(), self::getPlotConfig('bar', 'sum'));
+        $this->assertArrayNotHasKey('hoverformat', $plot->getLayout()['yaxis']);
+
+        // Integers, as an integer or a string
+        foreach (array(0, '0', ' 0 ') as $digits) {
+            foreach (array('pie', 'sunburst') as $type) {
+                $plot = $this->buildPlot(self::getPlotConfig($type, 'sum', array('value_digits' => $digits)));
+                $this->assertEquals('%{value:.0f}', $plot->getData()[0]['texttemplate'], $type);
+                $this->assertStringContainsString('<br>%{value:.0f}<br>', $plot->getData()[0]['hovertemplate'], $type);
+            }
+        }
+
+        // Bars and lines: hover format of the value axis, the X axis for horizontal bars
+        $plot = PlotFactory::create($this->getProject(), self::getPlotConfig('bar', 'sum', array('value_digits' => 2)));
+        $this->assertEquals('.2f', $plot->getLayout()['yaxis']['hoverformat']);
+        $this->assertArrayNotHasKey('hoverformat', $plot->getLayout()['xaxis']);
+        $plot = PlotFactory::create($this->getProject(), self::getPlotConfig('bar', 'sum', array('value_digits' => 2, 'horizontal' => true)));
+        $this->assertEquals('.2f', $plot->getLayout()['xaxis']['hoverformat']);
+        $this->assertArrayNotHasKey('hoverformat', $plot->getLayout()['yaxis']);
+        $plot = PlotFactory::create($this->getProject(), self::getPlotConfig('scatter', 'sum', array('value_digits' => 3)));
+        $this->assertEquals('.3f', $plot->getLayout()['yaxis']['hoverformat']);
+
+        // The secondary value axis has the same format
+        $plotConfig = self::getTwoTracesPlotConfig('bar', array(), array('trace_axis' => 'secondary'));
+        $plotConfig['plot']['value_digits'] = 1;
+        $layout = PlotFactory::create($this->getProject(), $plotConfig)->getLayout();
+        $this->assertEquals('.1f', $layout['yaxis']['hoverformat']);
+        $this->assertEquals('.1f', $layout['yaxis2']['hoverformat']);
+
+        // Invalid values: the default format
+        foreach (array('', null, -1, '-1', 11, '1.5', 1.5, 'abc', true) as $digits) {
+            $plot = $this->buildPlot(self::getPlotConfig('pie', 'sum', array('value_digits' => $digits)));
+            $this->assertEquals('%{value:.1f}', $plot->getData()[0]['texttemplate'], var_export($digits, true));
+            $plot = PlotFactory::create($this->getProject(), self::getPlotConfig('bar', 'sum', array('value_digits' => $digits)));
+            $this->assertArrayNotHasKey('hoverformat', $plot->getLayout()['yaxis'], var_export($digits, true));
+        }
+    }
+
+    /**
      * Test that the dark theme of the project changes the text color, and the colors of the hover box.
      */
     public function testDarkTheme(): void
